@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="version" content="2026-12-26.6">
+<meta name="version" content="2026-12-26.7">
 <meta name="theme-color" content="#0c2447">
 <meta name="apple-mobile-web-app-title" content="ຍອດຂາຍຮ້ານ">
 <title>ຍອດຂາຍຮ້ານ</title>
@@ -285,7 +285,21 @@ async function checkBio() {
     bio = r.ok && (await r.json()).passkeys_enabled === true;
   } catch { bio = false; }
   showBio();
+  if (!session) askBio();
 }
+// Opens the scan by itself on a device that has used it before. A phone may refuse a scan
+// nobody tapped for, or the user may cancel: then the button and the password are still there.
+async function askBio() {
+  if (!bio || localStorage.getItem("bio") !== "on") return;
+  if (document.hidden) return document.addEventListener("visibilitychange", () => { if (!session) askBio(); }, { once: true });
+  try { await bioLogin(); start(); } catch { }
+}
+// Right after a password login on a new device: offer to save the scan without another tap.
+async function askSave() {
+  if (!bio || localStorage.getItem("bio")) return;
+  try { await bioRegister(); showBio(); } catch { }
+}
+let asking = null;
 function showBio() {
   $("faceLogin").hidden = $("or").hidden = !bio;
   $("passLogin").classList.toggle("primary", !bio);
@@ -307,8 +321,11 @@ function encode(c) {
   return { id: c.id, rawId: toText(c.rawId), type: c.type, response, clientExtensionResults: c.getClientExtensionResults(), authenticatorAttachment: c.authenticatorAttachment || undefined };
 }
 async function bioLogin() {
+  // Only one scan can be open at a time, so a new one replaces the old one.
+  if (asking) asking.abort();
+  const { signal } = asking = new AbortController();
   const start = await auth("passkeys/authentication/options", {});
-  const c = await navigator.credentials.get({ publicKey: decode(start.options) });
+  const c = await navigator.credentials.get({ publicKey: decode(start.options), signal });
   const j = await auth("passkeys/authentication/verify", { challenge_id: start.challenge_id, credential: encode(c) });
   keep(j.session || j);
   localStorage.setItem("bio", "on");
@@ -483,7 +500,7 @@ async function refresh() {
     render(); showStatus(false);
   } catch (e) {
     if (id !== loadId) return;
-    if (e instanceof LoggedOut) return logout();
+    if (e instanceof LoggedOut) { logout(); askBio(); return; }
     showStatus(true);
   }
 }
@@ -505,13 +522,13 @@ function go(n) {
 $("form").onsubmit = async e => {
   e.preventDefault();
   $("loginError").textContent = "";
-  try { await signIn("password", { email: $("email").value.trim(), password: $("password").value }); $("password").value = ""; keepEmail(); start(); }
+  try { await signIn("password", { email: $("email").value.trim(), password: $("password").value }); $("password").value = ""; keepEmail(); if (asking) asking.abort(); start(); askSave(); }
   catch (err) { $("loginError").textContent = err instanceof LoggedOut ? "ອີເມວ ຫຼື ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ" : "ເຊື່ອມຕໍ່ບໍ່ໄດ້ ລອງໃໝ່ອີກຄັ້ງ"; }
 };
 $("faceLogin").onclick = async () => {
   $("loginError").textContent = "";
   try { await bioLogin(); start(); }
-  catch (err) { $("loginError").textContent = `ໃຊ້ ${bioName} ບໍ່ສຳເລັດ ລອງໃໝ່ ຫຼື ໃຊ້ລະຫັດຜ່ານ`; }
+  catch (err) { if (err.name !== "AbortError") $("loginError").textContent = `ໃຊ້ ${bioName} ບໍ່ສຳເລັດ ລອງໃໝ່ ຫຼື ໃຊ້ລະຫັດຜ່ານ`; }
 };
 $("offerYes").onclick = async () => {
   try { await bioRegister(); showBio(); }
