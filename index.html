@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="version" content="2026-12-26.3">
+<meta name="version" content="2026-12-26.4">
 <meta name="theme-color" content="#0c2447">
 <meta name="apple-mobile-web-app-title" content="ຍອດຂາຍຮ້ານ">
 <title>ຍອດຂາຍຮ້ານ</title>
@@ -30,7 +30,9 @@ h2{font-size:17px}
 .num{font-variant-numeric:tabular-nums}
 .btn{min-height:46px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);display:inline-flex;align-items:center;justify-content:center;gap:10px}
 .primary{background:#1557b0;border-color:#1557b0;color:#fff;font-weight:700}
-input{width:100%;min-height:48px;padding:0 12px;border:1px solid var(--field);border-radius:8px;background:var(--card);font-size:16px}
+input,select{width:100%;min-height:48px;padding:0 12px;border:1px solid var(--field);border-radius:8px;background:var(--card);font-size:16px}
+select{font:inherit;color:inherit;font-weight:700;text-overflow:ellipsis}
+#shopPick{display:block;max-width:460px;margin-bottom:14px}
 
 /* Login */
 #login{min-height:100vh;min-height:100dvh;background:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))}
@@ -168,6 +170,8 @@ li>div:last-child>:first-child{font-weight:700}
       <button id="offerNo" class="btn">ບໍ່ແມ່ນຕອນນີ້</button>
     </div>
 
+    <label id="shopPick" hidden><span class="mute">ຮ້ານ</span><select id="shop"></select></label>
+
     <section id="sales" class="stack" role="tabpanel" aria-labelledby="tabSales">
       <div><h1>ຍອດຂາຍ</h1><p class="status" role="status"></p>
         <div class="pick"><button class="btn" id="prev" aria-label="ມື້ກ່ອນ"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button><strong id="dayName"></strong><button class="btn" id="next" aria-label="ມື້ຕໍ່ໄປ"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button></div></div>
@@ -177,6 +181,7 @@ li>div:last-child>:first-child{font-weight:700}
         <div class="card"><div class="kpi"><span><svg class="i" aria-hidden="true"><use href="#i-move"/></svg></span><span>ເງິນໂອນ</span></div><div class="val num" id="transfer">–</div></div>
         <div class="card wide"><div class="kpi"><span><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg></span><span>ກຳໄລເດືອນນີ້ (ກີບ)</span></div><div class="val num" id="monthProfit">–</div><div class="mute" id="monthSales"></div></div>
       </div>
+      <div class="card" id="shopDay" hidden><h2>ຍອດຂາຍແຕ່ລະຮ້ານ</h2><ul id="shopDayList"></ul></div>
       <div class="cols sales">
         <div class="card"><h2>ສິນຄ້າທີ່ຂາຍ</h2><ul id="items"></ul></div>
         <div class="card"><h2>ກຳໄລ 6 ເດືອນ (ລ້ານກີບ)</h2><div class="bars num" id="bars"></div></div>
@@ -206,6 +211,7 @@ li>div:last-child>:first-child{font-weight:700}
           <div class="card" id="yearCard"></div>
         </div>
       </div>
+      <div class="card" id="shopMonth" hidden><h2>ກຳໄລແຕ່ລະຮ້ານ <span id="shopMonthName"></span></h2><ul id="shopMonthList"></ul></div>
       <div class="card"><h2>ກຳໄລແຕ່ລະເດືອນ</h2><ul id="monthList"></ul></div>
       <div class="mute">ກຳໄລຈາກການຂາຍ = ຍອດຂາຍ − ຕົ້ນທຶນສິນຄ້າ ຕາມທີ່ SabuySoft ຄິດໄລ່ໄວ້. ລາຍຈ່າຍນັບສະເພາະທີ່ບັນທຶກໃນ SabuySoft</div>
     </section>
@@ -229,7 +235,9 @@ const shiftMonth = (m, n) => { const t = +m.slice(0, 4) * 12 + +m.slice(5) - 1 +
 const monthText = m => MONTHS[+m.slice(5, 7) - 1] + " " + m.slice(0, 4);
 const time = s => new Date(s).toLocaleTimeString("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
 
-let day = dayKey(new Date()), followToday = true, stock = [], filter = "all", lastSync = null, loadId = 0;
+let day = dayKey(new Date()), followToday = true, stock = [], filter = "all", loadId = 0;
+// "all" shows every shop added together. raw holds what was loaded; stock and months hold the chosen shop.
+let shops = [], shop = localStorage.getItem("shop") || "all", raw = { bills: [], stock: [], months: [] }, stockKey = null;
 let months = [], month = day.slice(0, 7), year = day.slice(0, 4), seenMonth = month;
 let session = JSON.parse(localStorage.getItem("session") || "null");
 
@@ -321,21 +329,54 @@ async function getAll(path) {
 }
 
 const sample = {
+  shops: () => ["1", "2"].map(n => ({ id: n, name: "ຮ້ານຕົວຢ່າງ " + n, updated_at: new Date().toISOString() })),
   bills: k => k !== dayKey(new Date()) ? [] : [
-    { sold_at: k + "T08:15:00" + OFFSET, total: 420000, cash: 420000, transfer: 0, unpaid: 0, bill_items: [{ name: "ສິນຄ້າຕົວຢ່າງ A", qty: 2, unit: "ອັນ", amount: 300000 }, { name: "ສິນຄ້າຕົວຢ່າງ B", qty: 1, unit: "ຕຸກ", amount: 120000 }] },
-    { sold_at: k + "T09:40:00" + OFFSET, total: 250000, cash: 100000, transfer: 150000, unpaid: 0, bill_items: [{ name: "ສິນຄ້າຕົວຢ່າງ C", qty: 1, unit: "ຄູ່", amount: 250000 }] }],
-  stock: [["A", 24], ["B", 0], ["C", -2], ["D", 150]].map(([n, q], i) => ({ pn: i, code: "S00" + (i + 1), name: "ສິນຄ້າຕົວຢ່າງ " + n, unit: "ອັນ", qty: q, price: 50000 * (i + 1) })),
-  months: [...Array(14)].map((_, i) => ({ month: shiftMonth(dayKey(new Date()).slice(0, 7), i - 13), bills: 90 + i, total: 5e7 + i * 1e6, profit: 1.2e7 + (i * 7 % 5) * 3e6, expense: i % 2 ? 2500000 : 0 }))
+    { shop_id: "2", sold_at: k + "T10:05:00" + OFFSET, total: 180000, cash: 180000, transfer: 0, unpaid: 0, bill_items: [{ name: "ສິນຄ້າຕົວຢ່າງ A", qty: 1, unit: "ອັນ", amount: 180000 }] },
+    { shop_id: "1", sold_at: k + "T08:15:00" + OFFSET, total: 420000, cash: 420000, transfer: 0, unpaid: 0, bill_items: [{ name: "ສິນຄ້າຕົວຢ່າງ A", qty: 2, unit: "ອັນ", amount: 300000 }, { name: "ສິນຄ້າຕົວຢ່າງ B", qty: 1, unit: "ຕຸກ", amount: 120000 }] },
+    { shop_id: "1", sold_at: k + "T09:40:00" + OFFSET, total: 250000, cash: 100000, transfer: 150000, unpaid: 0, bill_items: [{ name: "ສິນຄ້າຕົວຢ່າງ C", qty: 1, unit: "ຄູ່", amount: 250000 }] }],
+  stock: [["A", 24], ["B", 0], ["C", -2], ["D", 150]].map(([n, q], i) => ({ shop_id: i < 3 ? "1" : "2", pn: i, code: "S00" + (i + 1), name: "ສິນຄ້າຕົວຢ່າງ " + n, unit: "ອັນ", qty: q, price: 50000 * (i + 1) })),
+  months: [...Array(28)].map((_, n) => [n % 14, n < 14 ? "1" : "2"]).map(([i, id]) => ({ shop_id: id, month: shiftMonth(dayKey(new Date()).slice(0, 7), i - 13), bills: 90 + i, total: 5e7 + i * 1e6, profit: 1.2e7 + (i * 7 % 5) * 3e6, expense: i % 2 ? 2500000 : 0 }))
 };
 async function load() {
-  if (demo) return { bills: sample.bills(day), stock: sample.stock, months: sample.months, sync: new Date().toISOString() };
+  if (demo) return { shops: sample.shops(), bills: sample.bills(day), stock: sample.stock, months: sample.months };
   const from = encodeURIComponent(day + "T00:00:00" + OFFSET), to = encodeURIComponent(shift(day, 1) + "T00:00:00" + OFFSET);
-  const [bills, items, sync, totals] = await Promise.all([
-    getAll(`bills?select=*,bill_items(name,qty,unit,amount)&sold_at=gte.${from}&sold_at=lt.${to}&order=sold_at.desc,sell_number.desc`),
-    getAll("stock?select=*&order=pn"),
-    getAll("sync_status?select=updated_at&order=id"),
-    getAll("months?select=*&order=month")]);
-  return { bills, stock: items, months: totals, sync: sync[0] && sync[0].updated_at };
+  const [list, bills, totals] = await Promise.all([
+    getAll("shops?select=*&order=created_at,id"),
+    getAll(`bills?select=*,bill_items(name,qty,unit,amount)&sold_at=gte.${from}&sold_at=lt.${to}&order=sold_at.desc,shop_id,branch,sell_number.desc`),
+    getAll("months?select=*&order=month,shop_id")]);
+  // Stock is the largest part, so load it again only when a shop has sent new stock.
+  const newKey = JSON.stringify(list.map(s => [s.id, s.stock_at]));
+  const items = newKey === stockKey ? raw.stock : await getAll("stock?select=*&order=shop_id,pn");
+  return { shops: list, bills, stock: items, months: totals, stockKey: newKey };
+}
+const mine = x => shop === "all" || x.shop_id === shop;
+const many = () => shop === "all" && shops.length > 1;
+const shopName = id => (shops.find(s => s.id === id) || { name: "" }).name;
+const withShop = (text, id) => many() ? text + " · " + shopName(id) : text;
+const sumOf = (list, f) => list.reduce((t, x) => t + Number(x[f]), 0);
+function mergeMonths(list) {
+  const by = new Map();
+  for (const m of list) {
+    const t = by.get(m.month) || { month: m.month, bills: 0, total: 0, profit: 0, expense: 0 };
+    for (const f of ["bills", "total", "profit", "expense"]) t[f] += Number(m[f]);
+    by.set(m.month, t);
+  }
+  return [...by.values()].sort((a, b) => a.month < b.month ? -1 : 1);
+}
+function showShops() {
+  if (shop !== "all" && !shops.some(s => s.id === shop)) shop = "all";
+  $("shopPick").hidden = shops.length < 2;
+  const options = [["all", "ທຸກຮ້ານລວມກັນ"], ...shops.map(s => [s.id, s.name])];
+  // Rebuild only on a change, so an open list does not close by itself.
+  if (JSON.stringify(options) !== JSON.stringify([...$("shop").options].map(o => [o.value, o.text]))) $("shop").replaceChildren(...options.map(([v, t]) => new Option(t, v)));
+  $("shop").value = shop;
+}
+function render() {
+  showShops();
+  stock = raw.stock.filter(mine); months = mergeMonths(raw.months.filter(mine));
+  $("shopDay").hidden = !many();
+  $("shopDayList").replaceChildren(...shops.map(s => { const b = raw.bills.filter(x => x.shop_id === s.id); return row(s.name, b.length + " ບິນ", money(sumOf(b, "total")), "ສົດ " + money(sumOf(b, "cash")) + " · ໂອນ " + money(sumOf(b, "transfer"))); }));
+  showSales(raw.bills.filter(mine)); showBars(); showStock(); showSummary();
 }
 
 function add(parent, tag, cls, text) { const e = document.createElement(tag); e.className = cls; e.textContent = text; parent.append(e); return e; }
@@ -359,7 +400,7 @@ function showSales(bills) {
   $("count").textContent = bills.length + " ບິນ";
   $("unpaid").hidden = !sum("unpaid");
   $("unpaid").textContent = "ຍັງບໍ່ຊຳລະ " + money(sum("unpaid"));
-  const rows = bills.flatMap(b => b.bill_items.map(i => row(i.name, time(b.sold_at), money(i.amount), qtyText(i.qty) + " " + i.unit)));
+  const rows = bills.flatMap(b => b.bill_items.map(i => row(i.name, withShop(time(b.sold_at), b.shop_id), money(i.amount), qtyText(i.qty) + " " + i.unit)));
   $("items").replaceChildren(...(rows.length ? rows : [empty("ບໍ່ມີລາຍການຂາຍໃນມື້ນີ້")]));
 }
 function showStock() {
@@ -367,7 +408,7 @@ function showStock() {
   const list = stock.filter(s => (filter === "all" || (filter === "zero" ? Number(s.qty) === 0 : Number(s.qty) < 0)) && (!q || (s.name + " " + s.code).toLowerCase().includes(q)));
   const shown = list.slice(0, 200);
   $("stockCount").textContent = `${money(list.length)} ລາຍການ` + (list.length > shown.length ? ` ສະແດງ ${shown.length} ລາຍການທຳອິດ ຄົ້ນຫາເພື່ອເບິ່ງສ່ວນທີ່ເຫຼືອ` : "");
-  $("stockList").replaceChildren(...(shown.length ? shown.map(s => row(s.name, s.code, qtyText(s.qty) + " " + s.unit, money(s.price) + " ກີບ", Number(s.qty) <= 0)) : [empty("ບໍ່ພົບສິນຄ້າ")]));
+  $("stockList").replaceChildren(...(shown.length ? shown.map(s => row(s.name, withShop(s.code, s.shop_id), qtyText(s.qty) + " " + s.unit, money(s.price) + " ກີບ", Number(s.qty) <= 0)) : [empty("ບໍ່ພົບສິນຄ້າ")]));
 }
 function showBars() {
   const now = dayKey(new Date()).slice(0, 7), find = m => months.find(x => x.month === m) || { profit: 0, total: 0 };
@@ -407,15 +448,20 @@ function showSummary() {
   $("prevY").disabled = year <= first.slice(0, 4); $("nextY").disabled = year >= current.slice(0, 4);
   sumCard($("monthCard"), months.filter(m => m.month === month));
   sumCard($("yearCard"), ofYear);
+  $("shopMonth").hidden = !many();
+  $("shopMonthName").textContent = monthText(month);
+  $("shopMonthList").replaceChildren(...shops.map(s => { const m = raw.months.filter(x => x.shop_id === s.id && x.month === month), p = sumOf(m, "profit"); return row(s.name, money(sumOf(m, "bills")) + " ບິນ", money(p), "ຍອດຂາຍ " + money(sumOf(m, "total")), p < 0); }));
   $("monthList").replaceChildren(...(ofYear.length ? ofYear.slice().reverse().map(m => row(monthText(m.month), money(m.bills) + " ບິນ", money(m.profit), "ຍອດຂາຍ " + money(m.total), Number(m.profit) < 0)) : [empty("ບໍ່ມີຂໍ້ມູນໃນປີນີ້")]));
 }
 function showStatus(failed) {
-  const mins = lastSync ? Math.floor((Date.now() - new Date(lastSync)) / 60000) : null;
-  const stale = mins === null || mins >= 5;
-  const when = lastSync ? new Date(lastSync).toLocaleString("en-GB", { timeZone: TZ, day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+  // With several shops shown, the time is that of the shop that is furthest behind.
+  const shown = shops.filter(s => (shop === "all" || s.id === shop) && s.updated_at).sort((a, b) => new Date(a.updated_at) - new Date(b.updated_at));
+  const at = s => new Date(s.updated_at).toLocaleString("en-GB", { timeZone: TZ, day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  const late = shown.filter(s => Date.now() - new Date(s.updated_at) >= 5 * 60000);
+  const when = shown.length ? at(shown[0]) : "", stale = !shown.length || late.length > 0;
   const text = failed ? "ໂຫຼດຂໍ້ມູນບໍ່ໄດ້ ກຳລັງລອງໃໝ່" + (when ? " ຂໍ້ມູນທີ່ເຫັນແມ່ນຂອງ " + when : "")
-    : mins === null ? "ຍັງບໍ່ມີຂໍ້ມູນຈາກຄອມຮ້ານ"
-    : stale ? `ຄອມຮ້ານບໍ່ໄດ້ສົ່ງຂໍ້ມູນຕັ້ງແຕ່ ${when} ອາດປິດເຄື່ອງ ຫຼື ເນັດຫຼຸດ`
+    : !shown.length ? "ຍັງບໍ່ມີຂໍ້ມູນຈາກຄອມຮ້ານ"
+    : late.length ? late.map(s => `${many() ? s.name : "ຄອມຮ້ານ"} ບໍ່ໄດ້ສົ່ງຂໍ້ມູນຕັ້ງແຕ່ ${at(s)}`).join(", ") + " ອາດປິດເຄື່ອງ ຫຼື ເນັດຫຼຸດ"
     : `ອັບເດດລ່າສຸດ ${when}`;
   for (const p of document.querySelectorAll(".status")) { p.className = "status" + (failed || stale ? " bad" : ""); if (p.textContent !== text) p.textContent = text; }
 }
@@ -427,8 +473,8 @@ async function refresh() {
   try {
     const d = await load();
     if (id !== loadId) return;
-    stock = d.stock; months = d.months; lastSync = d.sync;
-    showSales(d.bills); showBars(); showStock(); showSummary(); showStatus(false);
+    shops = d.shops; raw = d; stockKey = d.stockKey;
+    render(); showStatus(false);
   } catch (e) {
     if (id !== loadId) return;
     if (e instanceof LoggedOut) return logout();
@@ -436,11 +482,11 @@ async function refresh() {
   }
 }
 function start() { $("login").hidden = true; $("app").hidden = false; $("demo").hidden = !demo; for (const b of document.querySelectorAll(".out")) b.hidden = demo; showBio(); refresh(); }
-function logout() { loadId++; session = null; localStorage.removeItem("session"); if (localStorage.getItem("bio") === "later") localStorage.removeItem("bio"); stock = []; months = []; $("app").hidden = true; $("login").hidden = false; showBio(); }
+function logout() { loadId++; session = null; localStorage.removeItem("session"); if (localStorage.getItem("bio") === "later") localStorage.removeItem("bio"); stock = []; months = []; shops = []; raw = { bills: [], stock: [], months: [] }; stockKey = null; $("app").hidden = true; $("login").hidden = false; showBio(); }
 function go(n) {
   day = shift(day, n); followToday = day === dayKey(new Date());
   for (const id of ["total", "cash", "transfer"]) $(id).textContent = "–";
-  $("count").textContent = ""; $("unpaid").hidden = true; $("items").replaceChildren(empty("ກຳລັງໂຫຼດ"));
+  $("count").textContent = ""; $("unpaid").hidden = true; $("shopDay").hidden = true; raw.bills = []; $("items").replaceChildren(empty("ກຳລັງໂຫຼດ"));
   refresh();
 }
 
@@ -463,6 +509,7 @@ $("offerNo").onclick = () => { localStorage.setItem("bio", "later"); showBio(); 
 for (const b of document.querySelectorAll(".out")) b.onclick = logout;
 $("prev").onclick = () => go(-1);
 $("next").onclick = () => go(1);
+$("shop").onchange = () => { shop = $("shop").value; localStorage.setItem("shop", shop); render(); showStatus(false); refresh(); };
 $("search").oninput = showStock;
 $("filters").onclick = e => {
   if (!e.target.dataset.f) return;
