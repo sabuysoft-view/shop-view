@@ -1,103 +1,213 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="lo">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="version" content="2026-12-26.2">
-<title>ยอดขายและสต็อก</title>
+<meta name="version" content="2026-12-26.3">
+<meta name="theme-color" content="#0c2447">
+<meta name="apple-mobile-web-app-title" content="ຍອດຂາຍຮ້ານ">
+<title>ຍອດຂາຍຮ້ານ</title>
+<link rel="icon" type="image/png" href="icon-64.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
-:root{color-scheme:light dark;--bg:#f3f5f7;--card:#fff;--ink:#17212b;--mute:#5b6875;--line:#dde3e8;--brand:#12507b;--on:#fff;--bad:#b3261e;--warn:#8a5300;--ok:#1b7a43}
-@media(prefers-color-scheme:dark){:root{--bg:#10161c;--card:#19222b;--ink:#e9eef2;--mute:#9fadb9;--line:#2c3843;--brand:#7dbbe6;--on:#0d1a24;--bad:#ff9d94;--warn:#f0b866;--ok:#7ad29c}}
+:root{color-scheme:light dark;--bg:#f2f5f9;--card:#fff;--ink:#14233a;--mute:#52637a;--line:#dbe3ed;--navy:#0c2447;--navmute:#c9d8ec;--brand:#1557b0;--tint:#e4eefb;--bar:#a9c3e6;--field:#8696ab;--bad:#b3261e;--warn:#8a5300}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1522;--card:#162134;--ink:#e9eef6;--mute:#a3b2c7;--line:#2a3850;--navy:#081a35;--brand:#8ab8f5;--tint:#1f3252;--bar:#3f5f8d;--field:#6b7f9c;--bad:#ff9d94;--warn:#f0b866}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Leelawadee UI","Noto Sans Thai","Noto Sans Lao","Lao UI",system-ui,sans-serif}
-.wrap{max-width:720px;margin:0 auto;padding:16px 16px 40px}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
-h1{font-size:20px;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Lao MN","Lao Sangam MN","Noto Sans Lao Looped","Lao UI","Leelawadee UI","Noto Sans Lao",system-ui,sans-serif;-webkit-text-size-adjust:100%}
 button,input{font:inherit;color:inherit}
-button{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:0 14px;cursor:pointer}
+button{cursor:pointer}
 button:disabled{opacity:.4;cursor:default}
-:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-.primary,.tabs [aria-selected=true]{background:var(--brand);color:var(--on);border-color:var(--brand)}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h1,h2{margin:0;line-height:1.5}
+h1{font-size:24px}
+h2{font-size:17px}
+.mute{color:var(--mute);font-size:14px}
+.bad{color:var(--bad)}
+.num{font-variant-numeric:tabular-nums}
+.btn{min-height:46px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.primary{background:#1557b0;border-color:#1557b0;color:#fff;font-weight:700}
+input{width:100%;min-height:48px;padding:0 12px;border:1px solid var(--field);border-radius:8px;background:var(--card);font-size:16px}
+
+/* Login */
+#login{min-height:100vh;min-height:100dvh;background:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))}
+.hello{color:#fff;text-align:center}
+.logo{background:#fff;border-radius:22%;display:block}
+.hello .logo{width:88px;height:88px;padding:12px;margin:0 auto 14px}
+.hello p{margin:0;color:var(--navmute)}
+.panel{width:100%;max-width:400px;background:var(--card);border-radius:16px;padding:24px;display:grid;gap:14px}
+.panel form{display:grid;gap:14px}
+.panel .btn{min-height:52px;width:100%}
+.or{text-align:center}
+
+/* Shell: bottom menu on phones, side menu on wide screens */
+#app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.brand{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:700}
+.brand .logo{width:40px;height:40px;padding:5px}
+.top{background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(12px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left))}
+.top .btn{background:transparent;border-color:#45618b;color:#fff;width:46px;padding:0}
+.side .brand,.side .out{display:none}
+.side{position:fixed;z-index:2;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:6px 12px calc(6px + env(safe-area-inset-bottom))}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tabs button{min-height:56px;border:0;border-radius:8px;background:transparent;color:var(--mute);font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tabs [aria-selected=true]{color:var(--brand);font-weight:700}
+main{max-width:1240px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}
 .status{color:var(--mute);font-size:14px;margin:0 0 14px}
 .status.bad{color:var(--bad)}
-.demo{border:1px solid var(--warn);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:14px;margin:0 0 12px}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
-.day{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center;text-align:center;margin-bottom:12px}
-.day button{padding:0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
-.big{font-size:34px;font-weight:700;line-height:1.2}
-.num,.big{font-variant-numeric:tabular-nums}
-.mute{color:var(--mute);font-size:14px}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.note{border:1px solid var(--warn);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:14px;margin:0 0 12px}
+.offer{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:14px}
+.offer>div{flex:1 1 200px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.stack{display:grid;gap:16px}
+.pick{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;align-items:center;text-align:center;max-width:460px}
+.pick .btn{padding:0}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kpis .card{padding:16px}
+.kpis .wide{grid-column:1/-1}
+.kpi{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:15px}
+.kpi span:first-child{width:36px;height:36px;border-radius:8px;background:var(--tint);color:var(--brand);display:grid;place-items:center;flex:none}
+.val{font-size:clamp(19px,5.4vw,26px);font-weight:700;line-height:1.4;margin-top:6px}
+.wide .val{font-size:clamp(32px,9vw,38px)}
+.cols{display:grid;gap:16px;align-items:start}
+.cols>*{min-width:0}
+.bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;height:230px;margin-top:14px}
+.bars>div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:13px;min-width:0}
+.bars b{font-size:14px}
+.bars i{width:100%;max-width:54px;min-height:2px;border-radius:4px 4px 0 0;background:var(--bar)}
+.bars .now i{background:var(--brand)}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .split b{display:block;font-size:18px}
-h2{font-size:16px;margin:0 0 6px}
-ul{list-style:none;margin:0;padding:0}
+.big{font-size:clamp(30px,8.4vw,38px);font-weight:700;line-height:1.35}
+ul{list-style:none;margin:6px 0 0;padding:0}
 li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 li:first-child{border-top:0}
 li>div:first-child{min-width:0;overflow-wrap:anywhere}
 li>div:last-child{text-align:right;white-space:nowrap}
-.bad{color:var(--bad)}
-input{width:100%;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
-.filters{display:flex;gap:8px;margin:10px 0 14px;overflow-x:auto}
-.filters button{white-space:nowrap}
+li>div:last-child>:first-child{font-weight:700}
+.search{position:relative;max-width:560px}
+.search svg{position:absolute;left:12px;top:13px;color:var(--mute)}
+.search input{padding-left:44px}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
 .filters [aria-pressed=true]{border-color:var(--brand);color:var(--brand);font-weight:700}
-form.card{max-width:400px;margin:12vh auto 0;display:grid;gap:12px}
+
+/* Tablet, iPhone Duo unfolded */
+@media(min-width:600px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpis .wide{grid-column:auto}
+  .kpis .wide .val{font-size:clamp(19px,3vw,26px)}
+  .val{font-size:clamp(19px,3vw,26px)}
+  .two{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* MacBook, Windows, large tablets */
+@media(min-width:960px){
+  #app{padding:0;display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+  .top{display:none}
+  .side{position:sticky;top:0;height:100vh;background:var(--navy);color:#fff;border:0;padding:24px 14px;display:flex;flex-direction:column;gap:22px}
+  .side .brand{display:flex;padding:0 8px}
+  .side .out{display:flex;margin-top:auto;background:transparent;border-color:#45618b;color:#fff}
+  .tabs{grid-template-columns:1fr}
+  .tabs button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:48px;padding:0 12px;font-size:16px;color:var(--navmute)}
+  .tabs button:hover{background:#17345f}
+  .tabs [aria-selected=true],.tabs [aria-selected=true]:hover{background:#1d5fc0;color:#fff}
+  main{padding:28px 32px;width:100%}
+  .sales{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+  .kpis{gap:16px}
+  .bars{height:290px;gap:14px}
+}
+@media(min-width:1200px){.kpis.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <form id="login" class="card" hidden>
-    <h1>ยอดขายและสต็อก</h1>
-    <label>อีเมล<input id="email" type="email" autocomplete="username" required></label>
-    <label>รหัสผ่าน<input id="password" type="password" autocomplete="current-password" required></label>
-    <div id="loginError" class="bad" role="alert"></div>
-    <button class="primary">เข้าสู่ระบบ</button>
-  </form>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-bill" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/></symbol>
+  <symbol id="i-cash" viewBox="0 0 24 24"><path d="M2 6h20v12H2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></symbol>
+  <symbol id="i-move" viewBox="0 0 24 24"><path d="M4 8h15l-4-4M20 16H5l4 4"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 4H5v16h4M14 8l4 4-4 4M18 12H9"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-find" viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l5 5"/></symbol>
+  <symbol id="i-face" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M9 9v1M15 9v1M12 9v4h-1M9 15.5c1.8 1.4 4.2 1.4 6 0"/></symbol>
+</svg>
 
-  <main id="app" hidden>
-    <header><h1>ยอดขายและสต็อก</h1><button id="logout">ออกจากระบบ</button></header>
-    <p id="demo" class="demo" hidden>ข้อมูลตัวอย่าง ไม่ใช่ยอดจริงของร้าน</p>
-    <p id="status" class="status" role="status"></p>
+<div id="login" hidden>
+  <div class="hello"><img class="logo" src="icon-180.png" alt=""><h1>ຍອດຂາຍຮ້ານ</h1><p>ຍອດຂາຍ ສະຕັອກ ແລະ ກຳໄລ</p></div>
+  <div class="panel">
+    <button id="faceLogin" class="btn primary" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-face"/></svg><span>ເຂົ້າສູ່ລະບົບດ້ວຍ <span data-bio></span></span></button>
+    <div id="or" class="or mute" hidden>ຫຼື ໃຊ້ລະຫັດຜ່ານ</div>
+    <div id="loginError" class="bad" role="alert"></div>
+    <form id="form">
+      <label>ອີເມວ<input id="email" type="email" autocomplete="username" required></label>
+      <label>ລະຫັດຜ່ານ<input id="password" type="password" autocomplete="current-password" required></label>
+      <button id="passLogin" class="btn primary">ເຂົ້າສູ່ລະບົບ</button>
+    </form>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <div class="top"><div class="brand"><img class="logo" src="icon-64.png" alt="">ຍອດຂາຍຮ້ານ</div><button class="btn out" aria-label="ອອກຈາກລະບົບ"><svg class="i" aria-hidden="true"><use href="#i-out"/></svg></button></div>
+  <div class="side">
+    <div class="brand"><img class="logo" src="icon-64.png" alt="">ຍອດຂາຍຮ້ານ</div>
     <div class="tabs" role="tablist">
-      <button role="tab" id="tabSales" aria-controls="sales" aria-selected="true">ยอดขาย</button>
-      <button role="tab" id="tabStock" aria-controls="stock" aria-selected="false">สต็อก</button>
-      <button role="tab" id="tabSum" aria-controls="sum" aria-selected="false">สรุปกำไร</button>
+      <button role="tab" id="tabSales" aria-controls="sales" aria-selected="true"><svg class="i" aria-hidden="true"><use href="#i-bill"/></svg>ຍອດຂາຍ</button>
+      <button role="tab" id="tabStock" aria-controls="stock" aria-selected="false"><svg class="i" aria-hidden="true"><use href="#i-box"/></svg>ສະຕັອກ</button>
+      <button role="tab" id="tabSum" aria-controls="sum" aria-selected="false"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg>ສະຫຼຸບກຳໄລ</button>
+    </div>
+    <button class="btn out"><svg class="i" aria-hidden="true"><use href="#i-out"/></svg>ອອກຈາກລະບົບ</button>
+  </div>
+
+  <main>
+    <p id="demo" class="note" hidden>ຂໍ້ມູນຕົວຢ່າງ ບໍ່ແມ່ນຍອດຈິງຂອງຮ້ານ</p>
+    <div id="offer" class="card offer" hidden>
+      <div><b>ເປີດໃຊ້ <span data-bio></span> ໃນເຄື່ອງນີ້</b><div id="offerText" class="mute" role="status">ຄັ້ງຕໍ່ໄປບໍ່ຕ້ອງພິມລະຫັດຜ່ານ</div></div>
+      <button id="offerYes" class="btn primary"><svg class="i" aria-hidden="true"><use href="#i-face"/></svg>ເປີດໃຊ້</button>
+      <button id="offerNo" class="btn">ບໍ່ແມ່ນຕອນນີ້</button>
     </div>
 
-    <section id="sales" role="tabpanel" aria-labelledby="tabSales">
-      <div class="day"><button id="prev" aria-label="วันก่อนหน้า">‹</button><strong id="dayName"></strong><button id="next" aria-label="วันถัดไป">›</button></div>
-      <div class="card">
-        <div class="mute">ยอดขายรวม (กีบ)</div>
-        <div class="big" id="total">–</div>
-        <div class="mute" id="count"></div>
-        <div class="split">
-          <div><span class="mute">เงินสด</span><b class="num" id="cash">–</b></div>
-          <div><span class="mute">เงินโอน</span><b class="num" id="transfer">–</b></div>
-        </div>
-        <div id="unpaid" class="bad" hidden></div>
+    <section id="sales" class="stack" role="tabpanel" aria-labelledby="tabSales">
+      <div><h1>ຍອດຂາຍ</h1><p class="status" role="status"></p>
+        <div class="pick"><button class="btn" id="prev" aria-label="ມື້ກ່ອນ"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button><strong id="dayName"></strong><button class="btn" id="next" aria-label="ມື້ຕໍ່ໄປ"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button></div></div>
+      <div class="kpis four">
+        <div class="card wide"><div class="kpi"><span><svg class="i" aria-hidden="true"><use href="#i-bill"/></svg></span><span>ຍອດຂາຍລວມ (ກີບ)</span></div><div class="val num" id="total">–</div><div class="mute" id="count"></div><div id="unpaid" class="bad" hidden></div></div>
+        <div class="card"><div class="kpi"><span><svg class="i" aria-hidden="true"><use href="#i-cash"/></svg></span><span>ເງິນສົດ</span></div><div class="val num" id="cash">–</div></div>
+        <div class="card"><div class="kpi"><span><svg class="i" aria-hidden="true"><use href="#i-move"/></svg></span><span>ເງິນໂອນ</span></div><div class="val num" id="transfer">–</div></div>
+        <div class="card wide"><div class="kpi"><span><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg></span><span>ກຳໄລເດືອນນີ້ (ກີບ)</span></div><div class="val num" id="monthProfit">–</div><div class="mute" id="monthSales"></div></div>
       </div>
-      <div class="card"><h2>สินค้าที่ขาย</h2><ul id="items"></ul></div>
+      <div class="cols sales">
+        <div class="card"><h2>ສິນຄ້າທີ່ຂາຍ</h2><ul id="items"></ul></div>
+        <div class="card"><h2>ກຳໄລ 6 ເດືອນ (ລ້ານກີບ)</h2><div class="bars num" id="bars"></div></div>
+      </div>
     </section>
 
-    <section id="stock" role="tabpanel" aria-labelledby="tabStock" hidden>
-      <input id="search" type="search" placeholder="ค้นหาชื่อหรือรหัสสินค้า" aria-label="ค้นหาสินค้า">
+    <section id="stock" class="stack" role="tabpanel" aria-labelledby="tabStock" hidden>
+      <div><h1>ສະຕັອກສິນຄ້າ</h1><p class="status"></p></div>
+      <div class="search"><svg class="i" aria-hidden="true"><use href="#i-find"/></svg><input id="search" type="search" placeholder="ຄົ້ນຫາຊື່ ຫຼື ລະຫັດສິນຄ້າ" aria-label="ຄົ້ນຫາສິນຄ້າ"></div>
       <div class="filters" id="filters">
-        <button data-f="all" aria-pressed="true">ทั้งหมด</button>
-        <button data-f="zero" aria-pressed="false">หมด</button>
-        <button data-f="minus" aria-pressed="false">ติดลบ</button>
+        <button class="btn" data-f="all" aria-pressed="true">ທັງໝົດ</button>
+        <button class="btn" data-f="zero" aria-pressed="false">ໝົດ</button>
+        <button class="btn" data-f="minus" aria-pressed="false">ຕິດລົບ</button>
       </div>
       <div class="card"><div class="mute" id="stockCount"></div><ul id="stockList"></ul></div>
     </section>
 
-    <section id="sum" role="tabpanel" aria-labelledby="tabSum" hidden>
-      <div class="day"><button id="prevM" aria-label="เดือนก่อนหน้า">‹</button><strong id="monthName"></strong><button id="nextM" aria-label="เดือนถัดไป">›</button></div>
-      <div class="card" id="monthCard"></div>
-      <div class="day"><button id="prevY" aria-label="ปีก่อนหน้า">‹</button><strong id="yearName"></strong><button id="nextY" aria-label="ปีถัดไป">›</button></div>
-      <div class="card" id="yearCard"></div>
-      <div class="card"><h2>กำไรแต่ละเดือน</h2><ul id="monthList"></ul></div>
-      <p class="mute">กำไรจากการขาย = ยอดขาย − ต้นทุนสินค้า ตามที่ SabuySoft คิดไว้ ส่วนค่าใช้จ่ายนับเฉพาะที่บันทึกใน SabuySoft</p>
+    <section id="sum" class="stack" role="tabpanel" aria-labelledby="tabSum" hidden>
+      <div><h1>ສະຫຼຸບກຳໄລ</h1><p class="status"></p></div>
+      <div class="cols two">
+        <div class="stack">
+          <div class="pick"><button class="btn" id="prevM" aria-label="ເດືອນກ່ອນ"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button><strong id="monthName"></strong><button class="btn" id="nextM" aria-label="ເດືອນຕໍ່ໄປ"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button></div>
+          <div class="card" id="monthCard"></div>
+        </div>
+        <div class="stack">
+          <div class="pick"><button class="btn" id="prevY" aria-label="ປີກ່ອນ"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button><strong id="yearName"></strong><button class="btn" id="nextY" aria-label="ປີຕໍ່ໄປ"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button></div>
+          <div class="card" id="yearCard"></div>
+        </div>
+      </div>
+      <div class="card"><h2>ກຳໄລແຕ່ລະເດືອນ</h2><ul id="monthList"></ul></div>
+      <div class="mute">ກຳໄລຈາກການຂາຍ = ຍອດຂາຍ − ຕົ້ນທຶນສິນຄ້າ ຕາມທີ່ SabuySoft ຄິດໄລ່ໄວ້. ລາຍຈ່າຍນັບສະເພາະທີ່ບັນທຶກໃນ SabuySoft</div>
     </section>
   </main>
 </div>
@@ -108,13 +218,15 @@ form.card{max-width:400px;margin:12vh auto 0;display:grid;gap:12px}
 const url = "https://uyjdylbbloadbkojcjdi.supabase.co", key = "sb_publishable_k8PsMx-jRT2fgngn53rtxA_zIFaC3v-";
 const demo = !url;
 const TZ = "Asia/Vientiane", OFFSET = "+07:00", DAY = 86400000;
+const MONTHS = ["ມັງກອນ", "ກຸມພາ", "ມີນາ", "ເມສາ", "ພຶດສະພາ", "ມິຖຸນາ", "ກໍລະກົດ", "ສິງຫາ", "ກັນຍາ", "ຕຸລາ", "ພະຈິກ", "ທັນວາ"];
+const SHORT = ["ມ.ກ.", "ກ.ພ.", "ມ.ນ.", "ມ.ສ.", "ພ.ພ.", "ມິ.ຖ.", "ກ.ລ.", "ສ.ຫ.", "ກ.ຍ.", "ຕ.ລ.", "ພ.ຈ.", "ທ.ວ."];
 const $ = id => document.getElementById(id);
 const money = n => Math.round(n).toLocaleString("en-US");
 const qtyText = n => Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 });
 const dayKey = d => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 const shift = (k, n) => dayKey(new Date(Date.parse(k + "T12:00:00" + OFFSET) + n * DAY));
 const shiftMonth = (m, n) => { const t = +m.slice(0, 4) * 12 + +m.slice(5) - 1 + n; return Math.floor(t / 12) + "-" + String(t % 12 + 1).padStart(2, "0"); };
-const monthText = m => new Date(m + "-15T12:00:00" + OFFSET).toLocaleDateString("th-TH-u-ca-gregory", { timeZone: TZ, month: "long", year: "numeric" });
+const monthText = m => MONTHS[+m.slice(5, 7) - 1] + " " + m.slice(0, 4);
 const time = s => new Date(s).toLocaleTimeString("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
 
 let day = dayKey(new Date()), followToday = true, stock = [], filter = "all", lastSync = null, loadId = 0;
@@ -123,14 +235,19 @@ let session = JSON.parse(localStorage.getItem("session") || "null");
 
 class LoggedOut extends Error {}
 
-async function signIn(grant, body) {
-  const r = await fetch(`${url}/auth/v1/token?grant_type=${grant}`, { method: "POST", headers: { apikey: key, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+async function auth(path, body, access) {
+  const headers = { apikey: key, "Content-Type": "application/json" };
+  if (access) headers.Authorization = "Bearer " + access;
+  const r = await fetch(`${url}/auth/v1/${path}`, { method: "POST", headers, body: JSON.stringify(body) });
   if (r.status >= 400 && r.status < 500 && r.status !== 429) throw new LoggedOut();
   if (!r.ok) throw new Error("auth " + r.status);
-  const j = await r.json();
+  return r.json();
+}
+function keep(j) {
   session = { access: j.access_token, refresh: j.refresh_token, until: Date.now() + (j.expires_in - 60) * 1000 };
   localStorage.setItem("session", JSON.stringify(session));
 }
+const signIn = async (grant, body) => keep(await auth("token?grant_type=" + grant, body));
 let refreshing = null;
 async function token() {
   if (!session) throw new LoggedOut();
@@ -140,6 +257,56 @@ async function token() {
   }
   return session.access;
 }
+
+// Face ID, fingerprint or Windows Hello (passkeys). A passkey belongs to one web address,
+// so it is offered only on the main link, and only once it is switched on in Supabase.
+const bioName = /iPhone/.test(navigator.userAgent) ? "Face ID" : /Macintosh/.test(navigator.userAgent) ? "Touch ID" : /Windows/.test(navigator.userAgent) ? "Windows Hello" : "ໃບໜ້າ ຫຼື ລາຍນິ້ວມື";
+for (const e of document.querySelectorAll("[data-bio]")) e.textContent = bioName;
+let bio = false;
+async function checkBio() {
+  try {
+    if (demo || !window.PublicKeyCredential || !location.hostname.endsWith(".workers.dev")) return;
+    if (!await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()) return;
+    const r = await fetch(url + "/auth/v1/settings", { headers: { apikey: key } });
+    bio = r.ok && (await r.json()).passkeys_enabled === true;
+  } catch { bio = false; }
+  showBio();
+}
+function showBio() {
+  $("faceLogin").hidden = $("or").hidden = !bio;
+  $("passLogin").classList.toggle("primary", !bio);
+  $("offer").hidden = !(bio && session && !localStorage.getItem("bio"));
+}
+const toBytes = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+const toText = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+function decode(options) {
+  const o = { ...(options.publicKey || options) };
+  o.challenge = toBytes(o.challenge);
+  if (o.user) o.user = { ...o.user, id: toBytes(o.user.id) };
+  for (const list of ["allowCredentials", "excludeCredentials"]) if (o[list]) o[list] = o[list].map(c => ({ ...c, id: toBytes(c.id) }));
+  return o;
+}
+function encode(c) {
+  const response = {};
+  for (const f of ["clientDataJSON", "attestationObject", "authenticatorData", "signature", "userHandle"]) if (c.response[f]) response[f] = toText(c.response[f]);
+  if (c.response.getTransports) response.transports = c.response.getTransports();
+  return { id: c.id, rawId: toText(c.rawId), type: c.type, response, clientExtensionResults: c.getClientExtensionResults(), authenticatorAttachment: c.authenticatorAttachment || undefined };
+}
+async function bioLogin() {
+  const start = await auth("passkeys/authentication/options", {});
+  const c = await navigator.credentials.get({ publicKey: decode(start.options) });
+  const j = await auth("passkeys/authentication/verify", { challenge_id: start.challenge_id, credential: encode(c) });
+  keep(j.session || j);
+  localStorage.setItem("bio", "on");
+}
+async function bioRegister() {
+  const access = await token();
+  const start = await auth("passkeys/registration/options", {}, access);
+  const c = await navigator.credentials.create({ publicKey: decode(start.options) });
+  await auth("passkeys/registration/verify", { challenge_id: start.challenge_id, credential: encode(c) }, access);
+  localStorage.setItem("bio", "on");
+}
+
 // Supabase returns at most 1,000 rows per request, so page through.
 async function getAll(path) {
   const rows = [], size = 1000;
@@ -158,7 +325,7 @@ const sample = {
     { sold_at: k + "T08:15:00" + OFFSET, total: 420000, cash: 420000, transfer: 0, unpaid: 0, bill_items: [{ name: "ສິນຄ້າຕົວຢ່າງ A", qty: 2, unit: "ອັນ", amount: 300000 }, { name: "ສິນຄ້າຕົວຢ່າງ B", qty: 1, unit: "ຕຸກ", amount: 120000 }] },
     { sold_at: k + "T09:40:00" + OFFSET, total: 250000, cash: 100000, transfer: 150000, unpaid: 0, bill_items: [{ name: "ສິນຄ້າຕົວຢ່າງ C", qty: 1, unit: "ຄູ່", amount: 250000 }] }],
   stock: [["A", 24], ["B", 0], ["C", -2], ["D", 150]].map(([n, q], i) => ({ pn: i, code: "S00" + (i + 1), name: "ສິນຄ້າຕົວຢ່າງ " + n, unit: "ອັນ", qty: q, price: 50000 * (i + 1) })),
-  months: [...Array(14)].map((_, i) => ({ month: shiftMonth(dayKey(new Date()).slice(0, 7), i - 13), bills: 90 + i, total: 5e7 + i * 1e6, profit: 1.2e7 + i * 3e5, expense: i % 2 ? 2500000 : 0 }))
+  months: [...Array(14)].map((_, i) => ({ month: shiftMonth(dayKey(new Date()).slice(0, 7), i - 13), bills: 90 + i, total: 5e7 + i * 1e6, profit: 1.2e7 + (i * 7 % 5) * 3e6, expense: i % 2 ? 2500000 : 0 }))
 };
 async function load() {
   if (demo) return { bills: sample.bills(day), stock: sample.stock, months: sample.months, sync: new Date().toISOString() };
@@ -171,19 +338,17 @@ async function load() {
   return { bills, stock: items, months: totals, sync: sync[0] && sync[0].updated_at };
 }
 
+function add(parent, tag, cls, text) { const e = document.createElement(tag); e.className = cls; e.textContent = text; parent.append(e); return e; }
 function row(title, sub, right, rightSub, bad) {
-  const li = document.createElement("li"), a = document.createElement("div"), b = document.createElement("div");
-  const add = (p, text, cls) => { const d = document.createElement("div"); d.textContent = text; d.className = cls; p.append(d); };
-  add(a, title, ""); add(a, sub, "mute"); add(b, right, "num" + (bad ? " bad" : "")); add(b, rightSub, "mute num");
-  li.append(a, b);
+  const li = document.createElement("li"), a = add(li, "div", "", ""), b = add(li, "div", "", "");
+  add(a, "div", "", title); add(a, "div", "mute", sub); add(b, "div", "num" + (bad ? " bad" : ""), right); add(b, "div", "mute num", rightSub);
   return li;
 }
 function empty(text) { const li = document.createElement("li"); li.className = "mute"; li.textContent = text; return li; }
 
 function showDay() {
-  const today = dayKey(new Date());
-  const name = new Date(day + "T12:00:00" + OFFSET).toLocaleDateString("th-TH-u-ca-gregory", { timeZone: TZ, day: "numeric", month: "long", year: "numeric" });
-  $("dayName").textContent = day === today ? "วันนี้ " + name : name;
+  const today = dayKey(new Date()), name = +day.slice(8) + " " + monthText(day);
+  $("dayName").textContent = day === today ? "ມື້ນີ້ " + name : name;
   $("next").disabled = day >= today;
 }
 function showSales(bills) {
@@ -191,29 +356,42 @@ function showSales(bills) {
   $("total").textContent = money(sum("total"));
   $("cash").textContent = money(sum("cash"));
   $("transfer").textContent = money(sum("transfer"));
-  $("count").textContent = bills.length + " บิล";
+  $("count").textContent = bills.length + " ບິນ";
   $("unpaid").hidden = !sum("unpaid");
-  $("unpaid").textContent = "ยังไม่ชำระ " + money(sum("unpaid"));
-  const rows = bills.flatMap(b => b.bill_items.map(i => row(i.name, time(b.sold_at) + " น.", money(i.amount), qtyText(i.qty) + " " + i.unit)));
-  $("items").replaceChildren(...(rows.length ? rows : [empty("ไม่มีรายการขายในวันนี้")]));
+  $("unpaid").textContent = "ຍັງບໍ່ຊຳລະ " + money(sum("unpaid"));
+  const rows = bills.flatMap(b => b.bill_items.map(i => row(i.name, time(b.sold_at), money(i.amount), qtyText(i.qty) + " " + i.unit)));
+  $("items").replaceChildren(...(rows.length ? rows : [empty("ບໍ່ມີລາຍການຂາຍໃນມື້ນີ້")]));
 }
 function showStock() {
   const q = $("search").value.trim().toLowerCase();
   const list = stock.filter(s => (filter === "all" || (filter === "zero" ? Number(s.qty) === 0 : Number(s.qty) < 0)) && (!q || (s.name + " " + s.code).toLowerCase().includes(q)));
   const shown = list.slice(0, 200);
-  $("stockCount").textContent = `${money(list.length)} รายการ` + (list.length > shown.length ? ` แสดง ${shown.length} รายการแรก ค้นหาเพื่อดูที่เหลือ` : "");
-  $("stockList").replaceChildren(...(shown.length ? shown.map(s => row(s.name, s.code, qtyText(s.qty) + " " + s.unit, money(s.price) + " กีบ", Number(s.qty) <= 0)) : [empty("ไม่พบสินค้า")]));
+  $("stockCount").textContent = `${money(list.length)} ລາຍການ` + (list.length > shown.length ? ` ສະແດງ ${shown.length} ລາຍການທຳອິດ ຄົ້ນຫາເພື່ອເບິ່ງສ່ວນທີ່ເຫຼືອ` : "");
+  $("stockList").replaceChildren(...(shown.length ? shown.map(s => row(s.name, s.code, qtyText(s.qty) + " " + s.unit, money(s.price) + " ກີບ", Number(s.qty) <= 0)) : [empty("ບໍ່ພົບສິນຄ້າ")]));
+}
+function showBars() {
+  const now = dayKey(new Date()).slice(0, 7), find = m => months.find(x => x.month === m) || { profit: 0, total: 0 };
+  const last = [...Array(6)].map((_, i) => shiftMonth(now, i - 5)), top = Math.max(1, ...last.map(m => Number(find(m).profit)));
+  $("monthProfit").textContent = money(find(now).profit);
+  $("monthSales").textContent = "ຍອດຂາຍ " + money(find(now).total);
+  $("bars").replaceChildren(...last.map(m => {
+    const p = Number(find(m).profit), d = document.createElement("div");
+    d.className = m === now ? "now" : "";
+    add(d, "b", "", (p / 1e6).toFixed(1));
+    add(d, "i", "", "").style.height = Math.max(0, p / top * 74) + "%";
+    add(d, "span", "", SHORT[+m.slice(5) - 1]);
+    return d;
+  }));
 }
 function sumCard(el, list) {
   const sum = f => list.reduce((t, m) => t + Number(m[f]), 0);
-  const add = (p, tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text; p.append(e); return e; };
   const sales = sum("total"), profit = sum("profit"), expense = sum("expense");
   el.replaceChildren();
-  add(el, "div", "mute", "กำไรจากการขาย (กีบ)");
-  add(el, "div", "big" + (profit < 0 ? " bad" : ""), money(profit));
-  add(el, "div", "mute", money(sum("bills")) + " บิล");
+  add(el, "div", "mute", "ກຳໄລຈາກການຂາຍ (ກີບ)");
+  add(el, "div", "big num" + (profit < 0 ? " bad" : ""), money(profit));
+  add(el, "div", "mute", money(sum("bills")) + " ບິນ");
   const grid = add(el, "div", "split", "");
-  for (const [label, value] of [["ยอดขาย", sales], ["ต้นทุนสินค้า", sales - profit], ["ค่าใช้จ่ายที่บันทึก", expense], ["เหลือหลังหักค่าใช้จ่าย", profit - expense]]) {
+  for (const [label, value] of [["ຍອດຂາຍ", sales], ["ຕົ້ນທຶນສິນຄ້າ", sales - profit], ["ລາຍຈ່າຍທີ່ບັນທຶກ", expense], ["ເຫຼືອຫຼັງຫັກລາຍຈ່າຍ", profit - expense]]) {
     const box = add(grid, "div", "", "");
     add(box, "span", "mute", label); add(box, "b", "num" + (value < 0 ? " bad" : ""), money(value));
   }
@@ -222,24 +400,24 @@ function showSummary() {
   // Move on with the calendar if the page is left open past the end of the month.
   const current = dayKey(new Date()).slice(0, 7);
   if (current !== seenMonth) { if (month === seenMonth) month = current; if (year === seenMonth.slice(0, 4)) year = current.slice(0, 4); seenMonth = current; }
-  const now = dayKey(new Date()), first = months.length ? months[0].month : now.slice(0, 7), ofYear = months.filter(m => m.month.startsWith(year));
-  $("monthName").textContent = (month === now.slice(0, 7) ? "เดือนนี้ " : "") + monthText(month);
-  $("yearName").textContent = (year === now.slice(0, 4) ? "ปีนี้ " : "ปี ") + year;
-  $("prevM").disabled = month <= first; $("nextM").disabled = month >= now.slice(0, 7);
-  $("prevY").disabled = year <= first.slice(0, 4); $("nextY").disabled = year >= now.slice(0, 4);
+  const first = months.length ? months[0].month : current, ofYear = months.filter(m => m.month.startsWith(year));
+  $("monthName").textContent = (month === current ? "ເດືອນນີ້ " : "") + monthText(month);
+  $("yearName").textContent = (year === current.slice(0, 4) ? "ປີນີ້ " : "ປີ ") + year;
+  $("prevM").disabled = month <= first; $("nextM").disabled = month >= current;
+  $("prevY").disabled = year <= first.slice(0, 4); $("nextY").disabled = year >= current.slice(0, 4);
   sumCard($("monthCard"), months.filter(m => m.month === month));
   sumCard($("yearCard"), ofYear);
-  $("monthList").replaceChildren(...(ofYear.length ? ofYear.slice().reverse().map(m => row(monthText(m.month), money(m.bills) + " บิล", money(m.profit), "ยอดขาย " + money(m.total), Number(m.profit) < 0)) : [empty("ไม่มีข้อมูลในปีนี้")]));
+  $("monthList").replaceChildren(...(ofYear.length ? ofYear.slice().reverse().map(m => row(monthText(m.month), money(m.bills) + " ບິນ", money(m.profit), "ຍອດຂາຍ " + money(m.total), Number(m.profit) < 0)) : [empty("ບໍ່ມີຂໍ້ມູນໃນປີນີ້")]));
 }
 function showStatus(failed) {
   const mins = lastSync ? Math.floor((Date.now() - new Date(lastSync)) / 60000) : null;
   const stale = mins === null || mins >= 5;
   const when = lastSync ? new Date(lastSync).toLocaleString("en-GB", { timeZone: TZ, day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
-  $("status").className = "status" + (failed || stale ? " bad" : "");
-  $("status").textContent = failed ? "โหลดข้อมูลไม่ได้ กำลังลองใหม่" + (when ? " ข้อมูลที่เห็นเป็นของ " + when : "")
-    : mins === null ? "ยังไม่มีข้อมูลจากคอมร้าน"
-    : stale ? `คอมร้านไม่ได้ส่งข้อมูลตั้งแต่ ${when} อาจปิดเครื่องหรือเน็ตหลุด`
-    : `อัปเดตล่าสุด ${when}`;
+  const text = failed ? "ໂຫຼດຂໍ້ມູນບໍ່ໄດ້ ກຳລັງລອງໃໝ່" + (when ? " ຂໍ້ມູນທີ່ເຫັນແມ່ນຂອງ " + when : "")
+    : mins === null ? "ຍັງບໍ່ມີຂໍ້ມູນຈາກຄອມຮ້ານ"
+    : stale ? `ຄອມຮ້ານບໍ່ໄດ້ສົ່ງຂໍ້ມູນຕັ້ງແຕ່ ${when} ອາດປິດເຄື່ອງ ຫຼື ເນັດຫຼຸດ`
+    : `ອັບເດດລ່າສຸດ ${when}`;
+  for (const p of document.querySelectorAll(".status")) { p.className = "status" + (failed || stale ? " bad" : ""); if (p.textContent !== text) p.textContent = text; }
 }
 
 async function refresh() {
@@ -250,29 +428,39 @@ async function refresh() {
     const d = await load();
     if (id !== loadId) return;
     stock = d.stock; months = d.months; lastSync = d.sync;
-    showSales(d.bills); showStock(); showSummary(); showStatus(false);
+    showSales(d.bills); showBars(); showStock(); showSummary(); showStatus(false);
   } catch (e) {
     if (id !== loadId) return;
     if (e instanceof LoggedOut) return logout();
     showStatus(true);
   }
 }
-function start() { $("login").hidden = true; $("app").hidden = false; $("demo").hidden = !demo; $("logout").hidden = demo; refresh(); }
-function logout() { loadId++; session = null; localStorage.removeItem("session"); stock = []; months = []; $("app").hidden = true; $("login").hidden = false; }
+function start() { $("login").hidden = true; $("app").hidden = false; $("demo").hidden = !demo; for (const b of document.querySelectorAll(".out")) b.hidden = demo; showBio(); refresh(); }
+function logout() { loadId++; session = null; localStorage.removeItem("session"); if (localStorage.getItem("bio") === "later") localStorage.removeItem("bio"); stock = []; months = []; $("app").hidden = true; $("login").hidden = false; showBio(); }
 function go(n) {
   day = shift(day, n); followToday = day === dayKey(new Date());
   for (const id of ["total", "cash", "transfer"]) $(id).textContent = "–";
-  $("count").textContent = ""; $("unpaid").hidden = true; $("items").replaceChildren(empty("กำลังโหลด"));
+  $("count").textContent = ""; $("unpaid").hidden = true; $("items").replaceChildren(empty("ກຳລັງໂຫຼດ"));
   refresh();
 }
 
-$("login").onsubmit = async e => {
+$("form").onsubmit = async e => {
   e.preventDefault();
   $("loginError").textContent = "";
   try { await signIn("password", { email: $("email").value.trim(), password: $("password").value }); $("password").value = ""; start(); }
-  catch (err) { $("loginError").textContent = err instanceof LoggedOut ? "อีเมลหรือรหัสผ่านไม่ถูกต้อง" : "เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง"; }
+  catch (err) { $("loginError").textContent = err instanceof LoggedOut ? "ອີເມວ ຫຼື ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ" : "ເຊື່ອມຕໍ່ບໍ່ໄດ້ ລອງໃໝ່ອີກຄັ້ງ"; }
 };
-$("logout").onclick = logout;
+$("faceLogin").onclick = async () => {
+  $("loginError").textContent = "";
+  try { await bioLogin(); start(); }
+  catch (err) { $("loginError").textContent = `ໃຊ້ ${bioName} ບໍ່ສຳເລັດ ລອງໃໝ່ ຫຼື ໃຊ້ລະຫັດຜ່ານ`; }
+};
+$("offerYes").onclick = async () => {
+  try { await bioRegister(); showBio(); }
+  catch (err) { $("offerText").textContent = `ເປີດໃຊ້ ${bioName} ບໍ່ສຳເລັດ ລອງໃໝ່ອີກຄັ້ງ`; }
+};
+$("offerNo").onclick = () => { localStorage.setItem("bio", "later"); showBio(); };
+for (const b of document.querySelectorAll(".out")) b.onclick = logout;
 $("prev").onclick = () => go(-1);
 $("next").onclick = () => go(1);
 $("search").oninput = showStock;
@@ -284,6 +472,7 @@ $("filters").onclick = e => {
 };
 function tab(name) {
   for (const [t, p] of [["tabSales", "sales"], ["tabStock", "stock"], ["tabSum", "sum"]]) { $(t).setAttribute("aria-selected", p === name); $(p).hidden = p !== name; }
+  scrollTo(0, 0);
 }
 $("tabSales").onclick = () => tab("sales");
 $("tabStock").onclick = () => tab("stock");
@@ -296,6 +485,7 @@ const tick = () => { if (!document.hidden && !$("app").hidden) refresh(); };
 setInterval(tick, 30000);
 document.addEventListener("visibilitychange", tick);
 
+checkBio();
 if (demo || session) start(); else $("login").hidden = false;
 </script>
 </body>
