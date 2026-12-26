@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="version" content="2026-12-26.4">
+<meta name="version" content="2026-12-26.5">
 <meta name="theme-color" content="#0c2447">
 <meta name="apple-mobile-web-app-title" content="ຍອດຂາຍຮ້ານ">
 <title>ຍອດຂາຍຮ້ານ</title>
@@ -12,11 +12,14 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
+/* lao-*.woff2 is Noto Sans Lao Looped, SIL Open Font License 1.1, https://openfontlicense.org. Used where Lao MN is not installed. */
+@font-face{font-family:"Shop Lao";font-weight:400;font-display:swap;src:url(lao-400.woff2) format("woff2");unicode-range:U+0E80-0EFF,U+200B-200D,U+25CC}
+@font-face{font-family:"Shop Lao";font-weight:700;font-display:swap;src:url(lao-700.woff2) format("woff2");unicode-range:U+0E80-0EFF,U+200B-200D,U+25CC}
 :root{color-scheme:light dark;--bg:#f2f5f9;--card:#fff;--ink:#14233a;--mute:#52637a;--line:#dbe3ed;--navy:#0c2447;--navmute:#c9d8ec;--brand:#1557b0;--tint:#e4eefb;--bar:#a9c3e6;--field:#8696ab;--bad:#b3261e;--warn:#8a5300}
 @media(prefers-color-scheme:dark){:root{--bg:#0d1522;--card:#162134;--ink:#e9eef6;--mute:#a3b2c7;--line:#2a3850;--navy:#081a35;--brand:#8ab8f5;--tint:#1f3252;--bar:#3f5f8d;--field:#6b7f9c;--bad:#ff9d94;--warn:#f0b866}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Lao MN","Lao Sangam MN","Noto Sans Lao Looped","Lao UI","Leelawadee UI","Noto Sans Lao",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Lao MN","Shop Lao","Lao Sangam MN","Lao UI","Leelawadee UI","Noto Sans Lao",system-ui,sans-serif;-webkit-text-size-adjust:100%}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 button:disabled{opacity:.4;cursor:default}
