@@ -1,0 +1,8 @@
+{
+  // Cloudflare publishes this repository's page on every push to main.
+  "name": "shop-view",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "./" }
+}

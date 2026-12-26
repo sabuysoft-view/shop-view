@@ -22,7 +22,7 @@ button:disabled{opacity:.4;cursor:default}
 .status{color:var(--mute);font-size:14px;margin:0 0 14px}
 .status.bad{color:var(--bad)}
 .demo{border:1px solid var(--warn);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:14px;margin:0 0 12px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
 .day{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center;text-align:center;margin-bottom:12px}
 .day button{padding:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
@@ -62,6 +62,7 @@ form.card{max-width:400px;margin:12vh auto 0;display:grid;gap:12px}
     <div class="tabs" role="tablist">
       <button role="tab" id="tabSales" aria-controls="sales" aria-selected="true">ยอดขาย</button>
       <button role="tab" id="tabStock" aria-controls="stock" aria-selected="false">สต็อก</button>
+      <button role="tab" id="tabSum" aria-controls="sum" aria-selected="false">สรุปกำไร</button>
     </div>
 
     <section id="sales" role="tabpanel" aria-labelledby="tabSales">
@@ -88,6 +89,15 @@ form.card{max-width:400px;margin:12vh auto 0;display:grid;gap:12px}
       </div>
       <div class="card"><div class="mute" id="stockCount"></div><ul id="stockList"></ul></div>
     </section>
+
+    <section id="sum" role="tabpanel" aria-labelledby="tabSum" hidden>
+      <div class="day"><button id="prevM" aria-label="เดือนก่อนหน้า">‹</button><strong id="monthName"></strong><button id="nextM" aria-label="เดือนถัดไป">›</button></div>
+      <div class="card" id="monthCard"></div>
+      <div class="day"><button id="prevY" aria-label="ปีก่อนหน้า">‹</button><strong id="yearName"></strong><button id="nextY" aria-label="ปีถัดไป">›</button></div>
+      <div class="card" id="yearCard"></div>
+      <div class="card"><h2>กำไรแต่ละเดือน</h2><ul id="monthList"></ul></div>
+      <p class="mute">กำไรจากการขาย = ยอดขาย − ต้นทุนสินค้า ตามที่ SabuySoft คิดไว้ ส่วนค่าใช้จ่ายนับเฉพาะที่บันทึกใน SabuySoft</p>
+    </section>
   </main>
 </div>
 
@@ -102,9 +112,12 @@ const money = n => Math.round(n).toLocaleString("en-US");
 const qtyText = n => Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 });
 const dayKey = d => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 const shift = (k, n) => dayKey(new Date(Date.parse(k + "T12:00:00" + OFFSET) + n * DAY));
+const shiftMonth = (m, n) => { const t = +m.slice(0, 4) * 12 + +m.slice(5) - 1 + n; return Math.floor(t / 12) + "-" + String(t % 12 + 1).padStart(2, "0"); };
+const monthText = m => new Date(m + "-15T12:00:00" + OFFSET).toLocaleDateString("th-TH-u-ca-gregory", { timeZone: TZ, month: "long", year: "numeric" });
 const time = s => new Date(s).toLocaleTimeString("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
 
 let day = dayKey(new Date()), followToday = true, stock = [], filter = "all", lastSync = null, loadId = 0;
+let months = [], month = day.slice(0, 7), year = day.slice(0, 4), seenMonth = month;
 let session = JSON.parse(localStorage.getItem("session") || "null");
 
 class LoggedOut extends Error {}
@@ -143,16 +156,18 @@ const sample = {
   bills: k => k !== dayKey(new Date()) ? [] : [
     { sold_at: k + "T08:15:00" + OFFSET, total: 420000, cash: 420000, transfer: 0, unpaid: 0, bill_items: [{ name: "ສິນຄ້າຕົວຢ່າງ A", qty: 2, unit: "ອັນ", amount: 300000 }, { name: "ສິນຄ້າຕົວຢ່າງ B", qty: 1, unit: "ຕຸກ", amount: 120000 }] },
     { sold_at: k + "T09:40:00" + OFFSET, total: 250000, cash: 100000, transfer: 150000, unpaid: 0, bill_items: [{ name: "ສິນຄ້າຕົວຢ່າງ C", qty: 1, unit: "ຄູ່", amount: 250000 }] }],
-  stock: [["A", 24], ["B", 0], ["C", -2], ["D", 150]].map(([n, q], i) => ({ pn: i, code: "S00" + (i + 1), name: "ສິນຄ້າຕົວຢ່າງ " + n, unit: "ອັນ", qty: q, price: 50000 * (i + 1) }))
+  stock: [["A", 24], ["B", 0], ["C", -2], ["D", 150]].map(([n, q], i) => ({ pn: i, code: "S00" + (i + 1), name: "ສິນຄ້າຕົວຢ່າງ " + n, unit: "ອັນ", qty: q, price: 50000 * (i + 1) })),
+  months: [...Array(14)].map((_, i) => ({ month: shiftMonth(dayKey(new Date()).slice(0, 7), i - 13), bills: 90 + i, total: 5e7 + i * 1e6, profit: 1.2e7 + i * 3e5, expense: i % 2 ? 2500000 : 0 }))
 };
 async function load() {
-  if (demo) return { bills: sample.bills(day), stock: sample.stock, sync: new Date().toISOString() };
+  if (demo) return { bills: sample.bills(day), stock: sample.stock, months: sample.months, sync: new Date().toISOString() };
   const from = encodeURIComponent(day + "T00:00:00" + OFFSET), to = encodeURIComponent(shift(day, 1) + "T00:00:00" + OFFSET);
-  const [bills, items, sync] = await Promise.all([
+  const [bills, items, sync, totals] = await Promise.all([
     getAll(`bills?select=*,bill_items(name,qty,unit,amount)&sold_at=gte.${from}&sold_at=lt.${to}&order=sold_at.desc,sell_number.desc`),
     getAll("stock?select=*&order=pn"),
-    getAll("sync_status?select=updated_at&order=id")]);
-  return { bills, stock: items, sync: sync[0] && sync[0].updated_at };
+    getAll("sync_status?select=updated_at&order=id"),
+    getAll("months?select=*&order=month")]);
+  return { bills, stock: items, months: totals, sync: sync[0] && sync[0].updated_at };
 }
 
 function row(title, sub, right, rightSub, bad) {
@@ -188,6 +203,33 @@ function showStock() {
   $("stockCount").textContent = `${money(list.length)} รายการ` + (list.length > shown.length ? ` แสดง ${shown.length} รายการแรก ค้นหาเพื่อดูที่เหลือ` : "");
   $("stockList").replaceChildren(...(shown.length ? shown.map(s => row(s.name, s.code, qtyText(s.qty) + " " + s.unit, money(s.price) + " กีบ", Number(s.qty) <= 0)) : [empty("ไม่พบสินค้า")]));
 }
+function sumCard(el, list) {
+  const sum = f => list.reduce((t, m) => t + Number(m[f]), 0);
+  const add = (p, tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text; p.append(e); return e; };
+  const sales = sum("total"), profit = sum("profit"), expense = sum("expense");
+  el.replaceChildren();
+  add(el, "div", "mute", "กำไรจากการขาย (กีบ)");
+  add(el, "div", "big" + (profit < 0 ? " bad" : ""), money(profit));
+  add(el, "div", "mute", money(sum("bills")) + " บิล");
+  const grid = add(el, "div", "split", "");
+  for (const [label, value] of [["ยอดขาย", sales], ["ต้นทุนสินค้า", sales - profit], ["ค่าใช้จ่ายที่บันทึก", expense], ["เหลือหลังหักค่าใช้จ่าย", profit - expense]]) {
+    const box = add(grid, "div", "", "");
+    add(box, "span", "mute", label); add(box, "b", "num" + (value < 0 ? " bad" : ""), money(value));
+  }
+}
+function showSummary() {
+  // Move on with the calendar if the page is left open past the end of the month.
+  const current = dayKey(new Date()).slice(0, 7);
+  if (current !== seenMonth) { if (month === seenMonth) month = current; if (year === seenMonth.slice(0, 4)) year = current.slice(0, 4); seenMonth = current; }
+  const now = dayKey(new Date()), first = months.length ? months[0].month : now.slice(0, 7), ofYear = months.filter(m => m.month.startsWith(year));
+  $("monthName").textContent = (month === now.slice(0, 7) ? "เดือนนี้ " : "") + monthText(month);
+  $("yearName").textContent = (year === now.slice(0, 4) ? "ปีนี้ " : "ปี ") + year;
+  $("prevM").disabled = month <= first; $("nextM").disabled = month >= now.slice(0, 7);
+  $("prevY").disabled = year <= first.slice(0, 4); $("nextY").disabled = year >= now.slice(0, 4);
+  sumCard($("monthCard"), months.filter(m => m.month === month));
+  sumCard($("yearCard"), ofYear);
+  $("monthList").replaceChildren(...(ofYear.length ? ofYear.slice().reverse().map(m => row(monthText(m.month), money(m.bills) + " บิล", money(m.profit), "ยอดขาย " + money(m.total), Number(m.profit) < 0)) : [empty("ไม่มีข้อมูลในปีนี้")]));
+}
 function showStatus(failed) {
   const mins = lastSync ? Math.floor((Date.now() - new Date(lastSync)) / 60000) : null;
   const stale = mins === null || mins >= 5;
@@ -206,8 +248,8 @@ async function refresh() {
   try {
     const d = await load();
     if (id !== loadId) return;
-    stock = d.stock; lastSync = d.sync;
-    showSales(d.bills); showStock(); showStatus(false);
+    stock = d.stock; months = d.months; lastSync = d.sync;
+    showSales(d.bills); showStock(); showSummary(); showStatus(false);
   } catch (e) {
     if (id !== loadId) return;
     if (e instanceof LoggedOut) return logout();
@@ -215,7 +257,7 @@ async function refresh() {
   }
 }
 function start() { $("login").hidden = true; $("app").hidden = false; $("demo").hidden = !demo; $("logout").hidden = demo; refresh(); }
-function logout() { loadId++; session = null; localStorage.removeItem("session"); stock = []; $("app").hidden = true; $("login").hidden = false; }
+function logout() { loadId++; session = null; localStorage.removeItem("session"); stock = []; months = []; $("app").hidden = true; $("login").hidden = false; }
 function go(n) {
   day = shift(day, n); followToday = day === dayKey(new Date());
   for (const id of ["total", "cash", "transfer"]) $(id).textContent = "–";
@@ -240,10 +282,15 @@ $("filters").onclick = e => {
   showStock();
 };
 function tab(name) {
-  for (const [t, p] of [["tabSales", "sales"], ["tabStock", "stock"]]) { $(t).setAttribute("aria-selected", p === name); $(p).hidden = p !== name; }
+  for (const [t, p] of [["tabSales", "sales"], ["tabStock", "stock"], ["tabSum", "sum"]]) { $(t).setAttribute("aria-selected", p === name); $(p).hidden = p !== name; }
 }
 $("tabSales").onclick = () => tab("sales");
 $("tabStock").onclick = () => tab("stock");
+$("tabSum").onclick = () => tab("sum");
+$("prevM").onclick = () => { month = shiftMonth(month, -1); showSummary(); };
+$("nextM").onclick = () => { month = shiftMonth(month, 1); showSummary(); };
+$("prevY").onclick = () => { year = String(+year - 1); showSummary(); };
+$("nextY").onclick = () => { year = String(+year + 1); showSummary(); };
 const tick = () => { if (!document.hidden && !$("app").hidden) refresh(); };
 setInterval(tick, 30000);
 document.addEventListener("visibilitychange", tick);
