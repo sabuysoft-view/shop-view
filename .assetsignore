@@ -1,0 +1,8 @@
+wrangler.jsonc
+.git
+.github
+.wrangler
+node_modules
+.assetsignore
+_headers
+README.md
