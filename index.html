@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>ยอดขายและสต็อก</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f5f7;--card:#fff;--ink:#17212b;--mute:#5b6875;--line:#dde3e8;--brand:#12507b;--on:#fff;--bad:#b3261e;--warn:#8a5300;--ok:#1b7a43}
+@media(prefers-color-scheme:dark){:root{--bg:#10161c;--card:#19222b;--ink:#e9eef2;--mute:#9fadb9;--line:#2c3843;--brand:#7dbbe6;--on:#0d1a24;--bad:#ff9d94;--warn:#f0b866;--ok:#7ad29c}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Leelawadee UI","Noto Sans Thai","Noto Sans Lao","Lao UI",system-ui,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+h1{font-size:20px;margin:0}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:0 14px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.primary,.tabs [aria-selected=true]{background:var(--brand);color:var(--on);border-color:var(--brand)}
+.status{color:var(--mute);font-size:14px;margin:0 0 14px}
+.status.bad{color:var(--bad)}
+.demo{border:1px solid var(--warn);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:14px;margin:0 0 12px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.day{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center;text-align:center;margin-bottom:12px}
+.day button{padding:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.big{font-size:34px;font-weight:700;line-height:1.2}
+.num,.big{font-variant-numeric:tabular-nums}
+.mute{color:var(--mute);font-size:14px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.split b{display:block;font-size:18px}
+h2{font-size:16px;margin:0 0 6px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+li:first-child{border-top:0}
+li>div:first-child{min-width:0;overflow-wrap:anywhere}
+li>div:last-child{text-align:right;white-space:nowrap}
+.bad{color:var(--bad)}
+input{width:100%;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.filters{display:flex;gap:8px;margin:10px 0 14px;overflow-x:auto}
+.filters button{white-space:nowrap}
+.filters [aria-pressed=true]{border-color:var(--brand);color:var(--brand);font-weight:700}
+form.card{max-width:400px;margin:12vh auto 0;display:grid;gap:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <form id="login" class="card" hidden>
+    <h1>ยอดขายและสต็อก</h1>
+    <label>อีเมล<input id="email" type="email" autocomplete="username" required></label>
+    <label>รหัสผ่าน<input id="password" type="password" autocomplete="current-password" required></label>
+    <div id="loginError" class="bad" role="alert"></div>
+    <button class="primary">เข้าสู่ระบบ</button>
+  </form>
+
+  <main id="app" hidden>
+    <header><h1>ยอดขายและสต็อก</h1><button id="logout">ออกจากระบบ</button></header>
+    <p id="demo" class="demo" hidden>ข้อมูลตัวอย่าง ไม่ใช่ยอดจริงของร้าน</p>
+    <p id="status" class="status" role="status"></p>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabSales" aria-controls="sales" aria-selected="true">ยอดขาย</button>
+      <button role="tab" id="tabStock" aria-controls="stock" aria-selected="false">สต็อก</button>
+    </div>
+
+    <section id="sales" role="tabpanel" aria-labelledby="tabSales">
+      <div class="day"><button id="prev" aria-label="วันก่อนหน้า">‹</button><strong id="dayName"></strong><button id="next" aria-label="วันถัดไป">›</button></div>
+      <div class="card">
+        <div class="mute">ยอดขายรวม (กีบ)</div>
+        <div class="big" id="total">–</div>
+        <div class="mute" id="count"></div>
+        <div class="split">
+          <div><span class="mute">เงินสด</span><b class="num" id="cash">–</b></div>
+          <div><span class="mute">เงินโอน</span><b class="num" id="transfer">–</b></div>
+        </div>
+        <div id="unpaid" class="bad" hidden></div>
+      </div>
+      <div class="card"><h2>สินค้าที่ขาย</h2><ul id="items"></ul></div>
+    </section>
+
+    <section id="stock" role="tabpanel" aria-labelledby="tabStock" hidden>
+      <input id="search" type="search" placeholder="ค้นหาชื่อหรือรหัสสินค้า" aria-label="ค้นหาสินค้า">
+      <div class="filters" id="filters">
+        <button data-f="all" aria-pressed="true">ทั้งหมด</button>
+        <button data-f="zero" aria-pressed="false">หมด</button>
+        <button data-f="minus" aria-pressed="false">ติดลบ</button>
+      </div>
+      <div class="card"><div class="mute" id="stockCount"></div><ul id="stockList"></ul></div>
+    </section>
+  </main>
+</div>
+
+<script>
+// Leave empty to show the made-up sample data. Both values are safe to publish:
+// the data itself is protected by login. Never put the secret key here.
+const url = "https://uyjdylbbloadbkojcjdi.supabase.co", key = "sb_publishable_k8PsMx-jRT2fgngn53rtxA_zIFaC3v-";
+const demo = !url;
+const TZ = "Asia/Vientiane", OFFSET = "+07:00", DAY = 86400000;
+const $ = id => document.getElementById(id);
+const money = n => Math.round(n).toLocaleString("en-US");
+const qtyText = n => Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 });
+const dayKey = d => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+const shift = (k, n) => dayKey(new Date(Date.parse(k + "T12:00:00" + OFFSET) + n * DAY));
+const time = s => new Date(s).toLocaleTimeString("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
+
+let day = dayKey(new Date()), followToday = true, stock = [], filter = "all", lastSync = null, loadId = 0;
+let session = JSON.parse(localStorage.getItem("session") || "null");
+
+class LoggedOut extends Error {}
+
+async function signIn(grant, body) {
+  const r = await fetch(`${url}/auth/v1/token?grant_type=${grant}`, { method: "POST", headers: { apikey: key, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (r.status >= 400 && r.status < 500 && r.status !== 429) throw new LoggedOut();
+  if (!r.ok) throw new Error("auth " + r.status);
+  const j = await r.json();
+  session = { access: j.access_token, refresh: j.refresh_token, until: Date.now() + (j.expires_in - 60) * 1000 };
+  localStorage.setItem("session", JSON.stringify(session));
+}
+let refreshing = null;
+async function token() {
+  if (!session) throw new LoggedOut();
+  if (Date.now() > session.until) {
+    refreshing = refreshing || signIn("refresh_token", { refresh_token: session.refresh }).finally(() => refreshing = null);
+    await refreshing;
+  }
+  return session.access;
+}
+// Supabase returns at most 1,000 rows per request, so page through.
+async function getAll(path) {
+  const rows = [], size = 1000;
+  for (let at = 0; ; at += size) {
+    const r = await fetch(`${url}/rest/v1/${path}&limit=${size}&offset=${at}`, { headers: { apikey: key, Authorization: "Bearer " + await token() } });
+    if (r.status === 401) throw new LoggedOut();
+    if (!r.ok) throw new Error("data " + r.status);
+    const part = await r.json();
+    rows.push(...part);
+    if (part.length < size) return rows;
+  }
+}
+
+const sample = {
+  bills: k => k !== dayKey(new Date()) ? [] : [
+    { sold_at: k + "T08:15:00" + OFFSET, total: 420000, cash: 420000, transfer: 0, unpaid: 0, bill_items: [{ name: "ສິນຄ້າຕົວຢ່າງ A", qty: 2, unit: "ອັນ", amount: 300000 }, { name: "ສິນຄ້າຕົວຢ່າງ B", qty: 1, unit: "ຕຸກ", amount: 120000 }] },
+    { sold_at: k + "T09:40:00" + OFFSET, total: 250000, cash: 100000, transfer: 150000, unpaid: 0, bill_items: [{ name: "ສິນຄ້າຕົວຢ່າງ C", qty: 1, unit: "ຄູ່", amount: 250000 }] }],
+  stock: [["A", 24], ["B", 0], ["C", -2], ["D", 150]].map(([n, q], i) => ({ pn: i, code: "S00" + (i + 1), name: "ສິນຄ້າຕົວຢ່າງ " + n, unit: "ອັນ", qty: q, price: 50000 * (i + 1) }))
+};
+async function load() {
+  if (demo) return { bills: sample.bills(day), stock: sample.stock, sync: new Date().toISOString() };
+  const from = encodeURIComponent(day + "T00:00:00" + OFFSET), to = encodeURIComponent(shift(day, 1) + "T00:00:00" + OFFSET);
+  const [bills, items, sync] = await Promise.all([
+    getAll(`bills?select=*,bill_items(name,qty,unit,amount)&sold_at=gte.${from}&sold_at=lt.${to}&order=sold_at.desc,sell_number.desc`),
+    getAll("stock?select=*&order=pn"),
+    getAll("sync_status?select=updated_at&order=id")]);
+  return { bills, stock: items, sync: sync[0] && sync[0].updated_at };
+}
+
+function row(title, sub, right, rightSub, bad) {
+  const li = document.createElement("li"), a = document.createElement("div"), b = document.createElement("div");
+  const add = (p, text, cls) => { const d = document.createElement("div"); d.textContent = text; d.className = cls; p.append(d); };
+  add(a, title, ""); add(a, sub, "mute"); add(b, right, "num" + (bad ? " bad" : "")); add(b, rightSub, "mute num");
+  li.append(a, b);
+  return li;
+}
+function empty(text) { const li = document.createElement("li"); li.className = "mute"; li.textContent = text; return li; }
+
+function showDay() {
+  const today = dayKey(new Date());
+  const name = new Date(day + "T12:00:00" + OFFSET).toLocaleDateString("th-TH-u-ca-gregory", { timeZone: TZ, day: "numeric", month: "long", year: "numeric" });
+  $("dayName").textContent = day === today ? "วันนี้ " + name : name;
+  $("next").disabled = day >= today;
+}
+function showSales(bills) {
+  const sum = f => bills.reduce((t, b) => t + Number(b[f]), 0);
+  $("total").textContent = money(sum("total"));
+  $("cash").textContent = money(sum("cash"));
+  $("transfer").textContent = money(sum("transfer"));
+  $("count").textContent = bills.length + " บิล";
+  $("unpaid").hidden = !sum("unpaid");
+  $("unpaid").textContent = "ยังไม่ชำระ " + money(sum("unpaid"));
+  const rows = bills.flatMap(b => b.bill_items.map(i => row(i.name, time(b.sold_at) + " น.", money(i.amount), qtyText(i.qty) + " " + i.unit)));
+  $("items").replaceChildren(...(rows.length ? rows : [empty("ไม่มีรายการขายในวันนี้")]));
+}
+function showStock() {
+  const q = $("search").value.trim().toLowerCase();
+  const list = stock.filter(s => (filter === "all" || (filter === "zero" ? Number(s.qty) === 0 : Number(s.qty) < 0)) && (!q || (s.name + " " + s.code).toLowerCase().includes(q)));
+  const shown = list.slice(0, 200);
+  $("stockCount").textContent = `${money(list.length)} รายการ` + (list.length > shown.length ? ` แสดง ${shown.length} รายการแรก ค้นหาเพื่อดูที่เหลือ` : "");
+  $("stockList").replaceChildren(...(shown.length ? shown.map(s => row(s.name, s.code, qtyText(s.qty) + " " + s.unit, money(s.price) + " กีบ", Number(s.qty) <= 0)) : [empty("ไม่พบสินค้า")]));
+}
+function showStatus(failed) {
+  const mins = lastSync ? Math.floor((Date.now() - new Date(lastSync)) / 60000) : null;
+  const stale = mins === null || mins >= 5;
+  const when = lastSync ? new Date(lastSync).toLocaleString("en-GB", { timeZone: TZ, day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+  $("status").className = "status" + (failed || stale ? " bad" : "");
+  $("status").textContent = failed ? "โหลดข้อมูลไม่ได้ กำลังลองใหม่" + (when ? " ข้อมูลที่เห็นเป็นของ " + when : "")
+    : mins === null ? "ยังไม่มีข้อมูลจากคอมร้าน"
+    : stale ? `คอมร้านไม่ได้ส่งข้อมูลตั้งแต่ ${when} อาจปิดเครื่องหรือเน็ตหลุด`
+    : `อัปเดตล่าสุด ${when}`;
+}
+
+async function refresh() {
+  if (followToday) day = dayKey(new Date());
+  showDay();
+  const id = ++loadId;
+  try {
+    const d = await load();
+    if (id !== loadId) return;
+    stock = d.stock; lastSync = d.sync;
+    showSales(d.bills); showStock(); showStatus(false);
+  } catch (e) {
+    if (id !== loadId) return;
+    if (e instanceof LoggedOut) return logout();
+    showStatus(true);
+  }
+}
+function start() { $("login").hidden = true; $("app").hidden = false; $("demo").hidden = !demo; $("logout").hidden = demo; refresh(); }
+function logout() { loadId++; session = null; localStorage.removeItem("session"); stock = []; $("app").hidden = true; $("login").hidden = false; }
+function go(n) {
+  day = shift(day, n); followToday = day === dayKey(new Date());
+  for (const id of ["total", "cash", "transfer"]) $(id).textContent = "–";
+  $("count").textContent = ""; $("unpaid").hidden = true; $("items").replaceChildren(empty("กำลังโหลด"));
+  refresh();
+}
+
+$("login").onsubmit = async e => {
+  e.preventDefault();
+  $("loginError").textContent = "";
+  try { await signIn("password", { email: $("email").value.trim(), password: $("password").value }); $("password").value = ""; start(); }
+  catch (err) { $("loginError").textContent = err instanceof LoggedOut ? "อีเมลหรือรหัสผ่านไม่ถูกต้อง" : "เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง"; }
+};
+$("logout").onclick = logout;
+$("prev").onclick = () => go(-1);
+$("next").onclick = () => go(1);
+$("search").oninput = showStock;
+$("filters").onclick = e => {
+  if (!e.target.dataset.f) return;
+  filter = e.target.dataset.f;
+  for (const b of $("filters").children) b.setAttribute("aria-pressed", b === e.target);
+  showStock();
+};
+function tab(name) {
+  for (const [t, p] of [["tabSales", "sales"], ["tabStock", "stock"]]) { $(t).setAttribute("aria-selected", p === name); $(p).hidden = p !== name; }
+}
+$("tabSales").onclick = () => tab("sales");
+$("tabStock").onclick = () => tab("stock");
+const tick = () => { if (!document.hidden && !$("app").hidden) refresh(); };
+setInterval(tick, 30000);
+document.addEventListener("visibilitychange", tick);
+
+if (demo || session) start(); else $("login").hidden = false;
+</script>
+</body>
+</html>
